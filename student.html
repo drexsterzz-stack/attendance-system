@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mark Attendance</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            font-family: Arial;
+            margin: 0;
+            background: #f4f6f9;
+            text-align: center;
+        }
+
+        .card {
+            background: white;
+            margin: 40px 15px;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            margin-bottom: 10px;
+        }
+
+        input {
+            width: 90%;
+            padding: 12px;
+            margin-top: 10px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 16px;
+        }
+
+        button {
+            width: 95%;
+            margin-top: 15px;
+            padding: 12px;
+            background: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        #msg {
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        .class-id {
+            color: gray;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="card">
+
+    <h2>Mark Attendance</h2>
+    <div class="class-id">Class: {{ class_id }}</div>
+
+    <input type="text" id="name" placeholder="Enter your full name">
+
+    <button onclick="markAttendance()">Submit Attendance</button>
+
+    <p id="msg"></p>
+
+</div>
+
+<script>
+const class_id = "{{ class_id }}";
+
+// device lock (prevents multiple submissions per phone)
+let device_id = localStorage.getItem("device_id");
+
+if (!device_id) {
+    device_id = crypto.randomUUID();
+    localStorage.setItem("device_id", device_id);
+}
+
+function markAttendance() {
+    const name = document.getElementById("name").value.trim();
+
+    if (!name) {
+        document.getElementById("msg").innerText = "Enter your name";
+        return;
+    }
+
+    fetch("/mark_attendance", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            class_id: class_id,
+            student_name: name,
+            device_id: device_id
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById("msg").innerText = data.message;
+
+        if (data.status === "success") {
+            document.getElementById("msg").style.color = "green";
+        } else {
+            document.getElementById("msg").style.color = "red";
+        }
+    })
+    .catch(() => {
+        document.getElementById("msg").innerText = "Network error";
+    });
+}
+</script>
+
+</body>
+</html>

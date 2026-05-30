@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Lecturer Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <style>
+        body {
+            font-family: Arial;
+            margin: 0;
+            background: #f4f6f9;
+        }
+
+        .header {
+            background: #2c3e50;
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .container {
+            padding: 15px;
+        }
+
+        .card {
+            background: white;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .class-item {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .links a {
+            display: inline-block;
+            margin-right: 10px;
+            margin-top: 5px;
+            color: #3498db;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .links a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="header">
+    <h2>Lecturer Dashboard</h2>
+</div>
+
+<div class="container">
+
+    <!-- CREATE CLASS -->
+    <div class="card">
+        <h3>Create Class</h3>
+
+        <input id="class_id" placeholder="Class ID (e.g CSC101)">
+        <input id="class_name" placeholder="Class Name (e.g Computer Science)">
+
+        <button onclick="createClass()">Create Class</button>
+    </div>
+
+    <!-- CLASS LIST -->
+    <div class="card">
+        <h3>All Classes</h3>
+
+        {% if classes|length == 0 %}
+            <p>No classes yet</p>
+        {% endif %}
+
+        {% for c in classes %}
+        <div class="class-item">
+            <b>{{ c[2] }}</b> ({{ c[1] }})
+
+            <div class="links">
+                <a href="/class/{{ c[1] }}">View</a>
+                <a href="/student/{{ c[1] }}">Student</a>
+                <a href="/qr/{{ c[1] }}" target="_blank">QR</a>
+                <a href="/export/{{ c[1] }}">CSV</a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+</div>
+
+<script>
+function createClass() {
+    const class_id = document.getElementById("class_id").value.trim();
+    const class_name = document.getElementById("class_name").value.trim();
+
+    if (!class_id || !class_name) {
+        alert("Please fill both fields");
+        return;
+    }
+
+    const form = new FormData();
+    form.append("class_id", class_id);
+    form.append("class_name", class_name);
+
+    fetch("/create_class", {
+        method: "POST",
+        body: form
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.status === "success") {
+            alert("Class created successfully");
+            location.reload();
+        } else {
+            alert(data.message || "Failed to create class");
+        }
+    })
+    .catch(err => {
+        console.error(err);
+        alert("Server error — check console");
+    });
+}
+</script>
+
+</body>
+</html>
